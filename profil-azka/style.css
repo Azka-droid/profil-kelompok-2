@@ -8,6 +8,7 @@ nav{grid-area:nv;overflow:auto;max-height:140px}
 nav ul{list-style:none;margin:0;padding:0}
 nav a{display:block;padding:3px 0;color:#333;font-style:italic;text-decoration:none}
 nav a.aktif{font-weight:bold}
+nav .adm{margin-top:10px;font-weight:bold}
 section{grid-area:sc}
 aside{grid-area:as;overflow:auto;max-height:140px;font-style:italic}
 aside h3,section h2{margin-top:0}

@@ -1,6 +1,13 @@
 <?php
 include 'koneksi.php';
 function h($s){ return htmlspecialchars((string)$s); }
+function tgl($d){
+    if (!$d || $d === '0000-00-00') return '-';
+    $b = [1=>'Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    [$y,$m,$t] = explode('-', $d);
+    return (int)$t.' '.$b[(int)$m].' '.$y;
+}
+$admin = ['adminBiodata.php'=>'Biodata','adminPendidikan.php'=>'Pendidikan','adminPengalaman.php'=>'Pengalaman','adminKeahlian.php'=>'Keahlian','adminPublikasi.php'=>'Publikasi','adminHobi.php'=>'Hobi'];
 $menu = ['biodata'=>'Biodata','pendidikan'=>'Pendidikan','pengalaman'=>'Pengalaman','keahlian'=>'Keahlian','publikasi'=>'Publikasi'];
 $hal = $_GET['hal'] ?? 'biodata';
 if (!isset($menu[$hal])) $hal = 'biodata';
@@ -27,6 +34,10 @@ $hobi = $conn->query("SELECT hobi FROM hobi ORDER BY id");
   <?php foreach ($menu as $k => $v): ?>
     <li><a href="?hal=<?= $k ?>"<?= $k === $hal ? ' class="aktif"' : '' ?>><?= $v ?></a></li>
   <?php endforeach; ?>
+    <li class="adm">Admin:</li>
+  <?php foreach ($admin as $f => $v): ?>
+    <li><a href="<?= $f ?>"><?= $v ?></a></li>
+  <?php endforeach; ?>
   </ul>
 </nav>
 <section>
@@ -36,7 +47,7 @@ $hobi = $conn->query("SELECT hobi FROM hobi ORDER BY id");
     <dt>NIM:</dt><dd><?= h($bio['nim'] ?? '') ?></dd>
     <dt>Nama:</dt><dd><?= h($bio['nama'] ?? '') ?></dd>
     <dt>Agama:</dt><dd><?= h($bio['agama'] ?? '') ?></dd>
-    <dt>Tanggal Lahir:</dt><dd><?= h($bio['tgl_lahir'] ?? '') ?></dd>
+    <dt>Tanggal Lahir:</dt><dd><?= h(tgl($bio['tgl_lahir'] ?? '')) ?></dd>
     <dt>Tempat Lahir:</dt><dd><?= h($bio['tempat_lahir'] ?? '') ?></dd>
     <dt>Program Studi:</dt><dd><?= h($bio['prodi'] ?? '') ?></dd>
   </dl>
