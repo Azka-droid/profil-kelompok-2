@@ -7,13 +7,18 @@ function tgl($d){
     [$y,$m,$t] = explode('-', $d);
     return (int)$t.' '.$b[(int)$m].' '.$y;
 }
-$admin = ['adminBiodata.php'=>'Biodata','adminPendidikan.php'=>'Pendidikan','adminPengalaman.php'=>'Pengalaman','adminKeahlian.php'=>'Keahlian','adminPublikasi.php'=>'Publikasi','adminHobi.php'=>'Hobi'];
 $menu = ['biodata'=>'Biodata','pendidikan'=>'Pendidikan','pengalaman'=>'Pengalaman','keahlian'=>'Keahlian','publikasi'=>'Publikasi'];
 $hal = $_GET['hal'] ?? 'biodata';
 if (!isset($menu[$hal])) $hal = 'biodata';
-$bio = $conn->query("SELECT * FROM biodata ORDER BY id LIMIT 1")->fetch_assoc() ?: [];
-$rows = $conn->query("SELECT * FROM $hal ORDER BY id");
-$hobi = $conn->query("SELECT hobi FROM hobi ORDER BY id");
+$id = (int)($_GET['id'] ?? 0);
+$bio = $conn->query("SELECT * FROM biodata WHERE id=$id")->fetch_assoc();
+if (!$bio) {
+    $bio = $conn->query("SELECT * FROM biodata ORDER BY id LIMIT 1")->fetch_assoc() ?: [];
+    $id = (int)($bio['id'] ?? 0);
+}
+$daftar = $conn->query("SELECT id,nama FROM biodata ORDER BY id");
+if ($hal !== 'biodata') $rows = $conn->query("SELECT * FROM $hal WHERE id_personil=$id ORDER BY id");
+$hobi = $conn->query("SELECT hobi FROM hobi WHERE id_personil=$id ORDER BY id");
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -28,15 +33,19 @@ $hobi = $conn->query("SELECT hobi FROM hobi ORDER BY id");
   <svg class="ic-mob" width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><polygon points="28,2 54,28 28,54 2,28" fill="#4a86c8" stroke="#24508a" stroke-width="2"/></svg>
   <svg class="ic-desk" width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" fill="#fff" stroke="#4a86c8" stroke-width="3"/><circle cx="32" cy="24" r="9" fill="none" stroke="#4a86c8" stroke-width="3"/><path d="M12 56c0-12 9-18 20-18s20 6 20 18" fill="none" stroke="#4a86c8" stroke-width="3"/></svg>
   <h1>Profil Mahasiswa</h1>
+  <form method="get" class="pilih">
+    <input type="hidden" name="hal" value="<?= h($hal) ?>">
+    <label>Personil: <select name="id" onchange="this.form.submit()">
+    <?php while ($d = $daftar->fetch_assoc()): ?>
+      <option value="<?= (int)$d['id'] ?>"<?= (int)$d['id'] === $id ? ' selected' : '' ?>><?= h($d['nama']) ?></option>
+    <?php endwhile; ?>
+    </select></label>
+  </form>
 </header>
 <nav>
   <ul>
   <?php foreach ($menu as $k => $v): ?>
-    <li><a href="?hal=<?= $k ?>"<?= $k === $hal ? ' class="aktif"' : '' ?>><?= $v ?></a></li>
-  <?php endforeach; ?>
-    <li class="adm">Admin:</li>
-  <?php foreach ($admin as $f => $v): ?>
-    <li><a href="<?= $f ?>"><?= $v ?></a></li>
+    <li><a href="?hal=<?= $k ?>&id=<?= $id ?>"<?= $k === $hal ? ' class="aktif"' : '' ?>><?= $v ?></a></li>
   <?php endforeach; ?>
   </ul>
 </nav>
@@ -53,7 +62,7 @@ $hobi = $conn->query("SELECT hobi FROM hobi ORDER BY id");
   </dl>
 <?php else: ?>
   <ul>
-  <?php while ($r = $rows->fetch_assoc()): unset($r['id']); ?>
+  <?php while ($r = $rows->fetch_assoc()): unset($r['id'], $r['id_personil']); ?>
     <li><?= h(implode(' — ', $r)) ?></li>
   <?php endwhile; ?>
   </ul>
